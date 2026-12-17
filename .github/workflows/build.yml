@@ -1,0 +1,35 @@
+name: Build SpaceOS Engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, spaceos-engine]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: docker/setup-qemu-action@v3
+
+      - name: Prepare Android SDK
+        run: sdkmanager "platforms;android-36" "ndk;27.2.12479018"
+
+      - name: Build engine and APK
+        run: bash build-all.sh all
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpaceOS-Engine
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
